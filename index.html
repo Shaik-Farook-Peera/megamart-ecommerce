@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MegaMart | Premium eCommerce</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Link to external CSS File -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <div id="global-loader">
+        <div class="loader"></div>
+        <h2 style="margin-top: 1rem; color: var(--primary)">MegaMart</h2>
+    </div>
+
+    <header class="header">
+        <div class="top-bar">
+            <div class="container flex justify-between items-center">
+                <div class="mobile-menu-btn" onclick="toggleMobileMenu()"><i class="fas fa-bars"></i></div>
+                <div class="logo" style="cursor: pointer;" onclick="app.navigate('home')">MegaMart<span style="color: var(--secondary)">.</span></div>
+                
+                <div class="search-bar">
+                    <input type="text" id="searchInput" placeholder="Search for products, brands and more...">
+                    <button onclick="app.handleSearch()"><i class="fas fa-search"></i></button>
+                </div>
+
+                <div class="nav-icons">
+                    <div title="Toggle Theme" onclick="app.toggleTheme()"><i class="fas fa-moon" id="theme-icon"></i></div>
+                    <div title="Profile" onclick="app.navigate(app.user ? 'profile' : 'login')"><i class="far fa-user"></i> <span id="user-name-display" style="font-size: 0.9rem; font-weight:500; display:none;"></span></div>
+                    <div title="Wishlist" onclick="app.navigate('wishlist')">
+                        <i class="far fa-heart"></i>
+                        <span class="badge hidden" id="wishlist-badge">0</span>
+                    </div>
+                    <div title="Cart" onclick="app.navigate('cart')">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="badge hidden" id="cart-badge">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="container">
+            <nav class="nav-categories" id="nav-categories"></nav>
+        </div>
+    </header>
+
+    <main class="container" id="app-views">
+        
+        <!-- View: HOME -->
+        <section id="view-home" class="page-view active">
+            <div class="hero">
+                <div>
+                    <h1>The Grand Indian Festival</h1>
+                    <p>Up to 70% off on top brands. Don't miss out!</p>
+                    <button class="btn btn-surface" style="background: white; color: var(--primary);" onclick="app.navigate('products')">Shop Now <i class="fas fa-arrow-right"></i></button>
+                </div>
+                <img src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=400&q=80" alt="Sale" style="max-width: 300px; border-radius: 8px; box-shadow: 0 10px 20px rgba(0,0,0,0.2);">
+            </div>
+            <div class="section-title"><span>Trending Products</span><button class="btn btn-outline" style="padding: 0.4rem 1rem; font-size: 0.9rem;" onclick="app.navigate('products')">View All</button></div>
+            <div class="product-grid" id="home-trending-grid"></div>
+            <div class="section-title" style="margin-top: 3rem;"><span>Deals of the Day</span></div>
+            <div class="product-grid" id="home-deals-grid"></div>
+        </section>
+
+        <!-- View: PRODUCTS -->
+        <section id="view-products" class="page-view">
+            <div class="flex justify-between items-center mb-2">
+                <h2>Shop Products <span id="shop-result-count" style="font-size: 1rem; font-weight: normal; color: var(--text-light);"></span></h2>
+                <select id="sort-select" class="btn btn-outline" style="padding: 0.5rem;" onchange="app.filterProducts()">
+                    <option value="default">Sort by: Recommended</option>
+                    <option value="price-low">Price: Low to High</option>
+                    <option value="price-high">Price: High to Low</option>
+                    <option value="rating">Top Rated</option>
+                </select>
+            </div>
+            <div class="shop-layout">
+                <aside class="sidebar card">
+                    <div class="filter-group"><div class="flex justify-between items-center"><h4>Filters</h4><button style="color: var(--primary); font-size: 0.8rem;" onclick="app.resetFilters()">Clear All</button></div><hr style="margin: 10px 0; border: none; border-top: 1px solid var(--border-color);"></div>
+                    <div class="filter-group"><h4>Category</h4><div id="filter-categories"></div></div>
+                    <div class="filter-group">
+                        <h4>Price Range</h4>
+                        <input type="range" id="price-range" min="0" max="100000" value="100000" style="width:100%" oninput="document.getElementById('price-val').innerText = '₹' + parseInt(this.value).toLocaleString('en-IN'); app.filterProducts();">
+                        <div class="flex justify-between text-light" style="font-size: 0.8rem;"><span>₹0</span><span id="price-val">₹1,00,000</span></div>
+                    </div>
+                    <div class="filter-group">
+                        <h4>Rating</h4>
+                        <label class="filter-label"><input type="radio" name="rating-filter" value="4" onchange="app.filterProducts()"> 4★ & above</label>
+                        <label class="filter-label"><input type="radio" name="rating-filter" value="3" onchange="app.filterProducts()"> 3★ & above</label>
+                        <label class="filter-label"><input type="radio" name="rating-filter" value="0" checked onchange="app.filterProducts()"> Any Rating</label>
+                    </div>
+                </aside>
+                <div class="product-grid" id="shop-product-grid"></div>
+            </div>
+        </section>
+
+        <!-- View: PRODUCT DETAILS -->
+        <section id="view-product-details" class="page-view"></section>
+
+        <!-- View: CART -->
+        <section id="view-cart" class="page-view"><h2 class="mb-2">Your Shopping Cart</h2><div id="cart-container"></div></section>
+
+        <!-- View: WISHLIST -->
+        <section id="view-wishlist" class="page-view"><h2 class="mb-2">Your Wishlist</h2><div class="product-grid" id="wishlist-grid"></div></section>
+
+        <!-- View: CHECKOUT -->
+        <section id="view-checkout" class="page-view">
+            <h2 class="mb-2">Checkout</h2>
+            <div class="checkout-layout">
+                <div class="checkout-form">
+                    <h3 class="mb-2">Shipping Details</h3>
+                    <form id="shipping-form" onsubmit="event.preventDefault(); app.processOrder();">
+                        <div class="form-row"><div class="form-group"><label>First Name</label><input type="text" required></div><div class="form-group"><label>Last Name</label><input type="text" required></div></div>
+                        <div class="form-group"><label>Email Address</label><input type="email" required></div>
+                        <div class="form-group"><label>Address</label><input type="text" required></div>
+                        <div class="form-row"><div class="form-group"><label>City / State</label><input type="text" required></div><div class="form-group"><label>PIN Code</label><input type="text" required></div></div>
+                        <h3 class="my-4 mb-2">Payment Method</h3>
+                        <div class="form-group">
+                            <select required>
+                                <option value="upi">UPI / BHIM</option>
+                                <option value="card">Credit/Debit Card</option>
+                                <option value="cod">Cash on Delivery</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem; font-size: 1.1rem;">Place Order</button>
+                    </form>
+                </div>
+                <div class="summary-card">
+                    <h3 class="mb-2">Order Summary</h3>
+                    <div id="checkout-summary-items"></div>
+                    <hr style="margin: 1rem 0; border:none; border-top: 1px dashed var(--border-color);">
+                    <div id="checkout-totals"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- View: ORDER SUCCESS -->
+        <section id="view-success" class="page-view text-center">
+            <div style="max-width: 500px; margin: 4rem auto; background: var(--surface); padding: 3rem; border-radius: var(--radius); box-shadow: var(--shadow-md);">
+                <i class="fas fa-check-circle" style="font-size: 5rem; color: var(--success); margin-bottom: 1rem;"></i>
+                <h2>Order Placed Successfully!</h2>
+                <p style="color: var(--text-light); margin: 1rem 0;">Thank you for shopping with MegaMart. Your order ID is #<span id="order-id"></span>.</p>
+                <button class="btn btn-primary mt-2" onclick="app.navigate('home')">Continue Shopping</button>
+            </div>
+        </section>
+
+        <!-- Auth Views -->
+        <section id="view-login" class="page-view"><div class="auth-container"><h2>Welcome Back</h2><form onsubmit="event.preventDefault(); app.auth.login();"><div class="form-group"><label>Email Address</label><input type="email" id="login-email" required value="demo@megamart.com"></div><div class="form-group"><label>Password</label><input type="password" id="login-password" required value="password123"></div><button type="submit" class="btn btn-primary" style="width: 100%;">Login</button><div class="auth-link">Don't have an account? <span onclick="app.navigate('register')">Register</span></div></form></div></section>
+        <section id="view-register" class="page-view"><div class="auth-container"><h2>Create Account</h2><form onsubmit="event.preventDefault(); app.auth.register();"><div class="form-group"><label>Full Name</label><input type="text" id="reg-name" required></div><div class="form-group"><label>Email Address</label><input type="email" id="reg-email" required></div><div class="form-group"><label>Password</label><input type="password" id="reg-password" required minlength="6"></div><button type="submit" class="btn btn-primary" style="width: 100%;">Register</button><div class="auth-link">Already have an account? <span onclick="app.navigate('login')">Login</span></div></form></div></section>
+        <section id="view-profile" class="page-view"><div class="auth-container" style="max-width: 600px;"><h2>My Profile</h2><div id="profile-details" class="text-center mb-4"></div><button class="btn btn-outline" style="width: 100%; color: var(--danger); border-color: var(--danger);" onclick="app.auth.logout()">Logout</button></div></section>
+    </main>
+
+    <div id="toast-container"></div>
+
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col"><h2 style="color: white; margin-bottom: 1rem;">MegaMart<span style="color: var(--secondary)">.</span></h2><p style="color: #a0a0a0; font-size: 0.9rem;">Your one-stop destination for premium products at unbeatable prices.</p></div>
+                <div class="footer-col"><h3>Quick Links</h3><ul><li onclick="app.navigate('home')">Home</li><li onclick="app.navigate('products')">Shop</li><li onclick="app.navigate('cart')">Cart</li><li onclick="app.navigate('wishlist')">Wishlist</li></ul></div>
+                <div class="footer-col"><h3>Customer Service</h3><ul><li>Contact Us</li><li>FAQ</li><li>Terms & Conditions</li><li>Privacy Policy</li></ul></div>
+                <div class="footer-col"><h3>Contact</h3><ul><li><i class="fas fa-envelope" style="margin-right: 5px;"></i> support@megamart.in</li><li><i class="fas fa-phone" style="margin-right: 5px;"></i> +91 1800-123-4567</li><li><i class="fas fa-map-marker-alt" style="margin-right: 5px;"></i> Cyber Hub, Gurugram, HR 122002</li></ul></div>
+            </div>
+            <div class="footer-bottom">© 2026 MegaMart India. All Rights Reserved. Built with pure HTML, CSS, and JS.</div>
+        </div>
+    </footer>
+
+    <!-- Link to external JS File -->
+    <script src="js/app.js"></script>
+</body>
+</html>
